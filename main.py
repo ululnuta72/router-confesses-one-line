@@ -15,14 +15,24 @@ LINE = (
 )
 
 
+def check(line):
+    """The gate wants 1-280 characters of UTF-8 on a single line."""
+    if not 1 <= len(line) <= 280:
+        raise ValueError(f"line is {len(line)} characters, gate allows 1-280")
+    if "\n" in line or line != line.strip():
+        raise ValueError("line must be one trimmed line, no newlines")
+    return line
+
+
 def main():
-    assert 1 <= len(LINE) <= 280
-    assert "\n" not in LINE
+    line = check(LINE)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
-    target.write_text(LINE, encoding="utf-8")
-    print(f"router confesses: wrote {target} ({len(LINE)} characters)")
+    target.write_text(line, encoding="utf-8")
+    if target.read_text(encoding="utf-8") != line:
+        raise ValueError("the written copy differs from the line")
+    print(f"router confesses: wrote {target} ({len(line)} characters)")
     return 0
 
 
